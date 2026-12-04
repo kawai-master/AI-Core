@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Обмін валют швидко, вигідно та безпечно. Спробуйте новий сервіс обміну валют!">
+    <title>ExchangePro — Обмін валют онлайн</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #111a2e;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: #35d6a0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #35d6a0;
+        }
+
+        .hero {
+            min-height: 570px;
+            padding: 100px 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            background: linear-gradient(120deg, #101c35, #0b1120);
+        }
+
+        .hero-content {
+            max-width: 600px;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            line-height: 1.2;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            color: #35d6a0;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #b8c3d8;
+            margin-bottom: 35px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #35d6a0;
+            color: #081522;
+            padding: 15px 32px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #23b987;
+            transform: translateY(-3px);
+        }
+
+        .hero-card {
+            background: #17243b;
+            padding: 35px;
+            border-radius: 18px;
+            width: 350px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+        }
+
+        .hero-card h2 {
+            margin-bottom: 20px;
+            color: #35d6a0;
+        }
+
+        .currency {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #30415e;
+            font-size: 18px;
+        }
+
+        .currency:last-child {
+            border-bottom: none;
+        }
+
+        .currency strong {
+            color: #35d6a0;
+        }
+
+        section {
+            padding: 80px 8%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 50px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: #17243b;
+            padding: 35px 25px;
+            border-radius: 14px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: #1d304e;
+        }
+
+        .feature-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #35d6a0;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: #b8c3d8;
+        }
+
+        .exchange-section {
+            background: #111a2e;
+            text-align: center;
+        }
+
+        .exchange-box {
+            max-width: 600px;
+            margin: auto;
+            background: #17243b;
+            padding: 40px;
+            border-radius: 18px;
+        }
+
+        .exchange-box p {
+            color: #b8c3d8;
+            margin-bottom: 25px;
+        }
+
+        .exchange-box .btn {
+            margin-top: 10px;
+        }
+
+        .cta {
+            text-align: center;
+            background: linear-gradient(120deg, #123e3b, #102a38);
+        }
+
+        .cta h2 {
+            font-size: 38px;
+            margin-bottom: 20px;
+        }
+
+        .cta p {
+            color: #c5d8d5;
+            margin-bottom: 30px;
+        }
+
+        footer {
+            background: #080d18;
+            padding: 30px 8%;
+            text-align: center;
+            color: #8290a8;
+        }
+
+        footer span {
+            color: #35d6a0;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero-card {
+                width: 100%;
+                max-width: 450px;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                justify-content: center;
+            }
+
+            nav {
+                text-align: center;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 5px 8px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 29px;
+            }
+
+            .cta h2 {
+                font-size: 29px;
+            }
+
+            .exchange-box {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Шапка сайту -->
+    <header>
+        <div class="logo">ExchangePro</div>
+
+        <nav>
+            <a href="#home">Головна</a>
+            <a href="#advantages">Переваги</a>
+            <a href="#rates">Курси</a>
+            <a href="#contact">Контакти</a>
+        </nav>
+    </header>
+
+    <!-- Головний екран -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>
+                Обмінюй валюту
+                <span>вигідно та швидко!</span>
+            </h1>
+
+            <p>
+                Відкрийте для себе новий рівень обміну валют.
+                Прості операції, зручний інтерфейс та комфорт
+                у кожній транзакції.
+            </p>
+
+            <a href="#rates" class="btn">Дізнатися курси</a>
+        </div>
+
+        <div class="hero-card">
+            <h2>Популярні валюти</h2>
+
+            <div class="currency">
+                <span>🇺🇸 USD / UAH</span>
+                <strong>41.50 ₴</strong>
+            </div>
+
+            <div class="currency">
+                <span>🇪🇺 EUR / UAH</span>
+                <strong>48.20 ₴</strong>
+            </div>
+
+            <div class="currency">
+                <span>🇬🇧 GBP / UAH</span>
+                <strong>55.30 ₴</strong>
+            </div>
+
+            <div class="currency">
+                <span>🇨🇭 CHF / UAH</span>
+                <strong>51.70 ₴</strong>
+            </div>
+
+            <small style="color:#8290a8;">
+                Демонстраційні курси. Не є актуальними котируваннями.
+            </small>
+        </div>
+    </section>
+
+    <!-- Переваги -->
+    <section id="advantages">
+        <h2 class="section-title">Чому обирають нас?</h2>
+
+        <div class="features">
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Швидкий обмін</h3>
+                <p>
+                    Зручний процес обміну без зайвих
+                    складнощів та довгого очікування.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Безпека</h3>
+                <p>
+                    Ми приділяємо особливу увагу
+                    захисту ваших даних та операцій.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Вигідні курси</h3>
+                <p>
+                    Стежте за курсами валют та
+                    обирайте зручний момент для обміну.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Зручність</h3>
+                <p>
+                    Користуйтеся сайтом зі смартфона,
+                    планшета або комп'ютера.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>Різні валюти</h3>
+                <p>
+                    Популярні світові валюти
+                    в одному зручному сервісі.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🤝</div>
+                <h3>Підтримка</h3>
+                <p>
+                    Ми готові допомогти вам
+                    із запитаннями щодо сервісу.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Курси валют -->
+    <section class="exchange-section" id="rates">
+        <h2 class="section-title">Обмін валют ще ніколи не був таким простим</h2>
+
+        <div class="exchange-box">
+            <h2 style="color:#35d6a0; margin-bottom:15px;">
+                Спробуйте ExchangePro!
+            </h2>
+
+            <p>
+                Переглядайте доступні курси,
+                обирайте потрібну валюту та переходьте
+                до зручного обміну.
+            </p>
+
+            <a href="https://example.com" class="btn">
+                Перейти до обміну
+            </a>
+        </div>
+    </section>
+
+    <!-- Заклик до дії -->
+    <section class="cta" id="contact">
+        <h2>Ваші гроші — ваші можливості!</h2>
+
+        <p>
+            Приєднуйтесь до нового сервісу обміну валют
+            та відкрийте для себе зручність фінансових операцій.
+        </p>
+
+        <a href="mailto:info@example.com" class="btn">
+            Зв'язатися з нами
+        </a>
+    </section>
+
+    <!-- Підвал -->
+    <footer>
+        <p>
+            © 2026 <span>ExchangePro</span>.
+            Усі права захищені.
+        </p>
+
+        <p>Обмінюй розумно. Обирай ExchangePro!</p>
+    </footer>
+
+</body>
+</html>
