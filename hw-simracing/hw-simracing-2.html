@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WheelFinder — підбір керма для сімрейсингу</title>
+<meta name="description" content="Підберіть кермо, бандл або доповнення для сімрейсингу за ціною, брендом, класом та рівнем.">
+<style>
+:root{
+  --bg:#f3f1ec;--panel:#ffffff;--ink:#16181d;--muted:#5d6370;--line:#d9d5cb;
+  --accent:#e4572e;--accent-ink:#ffffff;--chip:#ebe8e0;--shadow:0 1px 0 rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14161a;--panel:#1d2025;--ink:#eef0f3;--muted:#9aa1ad;--line:#2d3138;--accent:#ff6a3d;--accent-ink:#14161a;--chip:#272b32}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:"Arial Narrow","Franklin Gothic Medium","Arial",sans-serif;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Hero */
+.hero{padding:56px 0 36px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5.5vw,4.2rem);line-height:1;font-weight:800}
+.hero p{max-width:52ch;color:var(--muted);font-size:1.1rem;margin:16px 0 24px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:12px 22px;font:700 1rem inherit;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hero-art{display:flex;justify-content:center}
+.hero-art svg{width:min(100%,340px);animation:spin 14s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hero-art svg{animation:none}}
+
+/* Finder */
+.finder{padding:36px 0 56px;display:grid;grid-template-columns:290px 1fr;gap:28px;align-items:start}
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;position:sticky;top:12px;box-shadow:var(--shadow)}
+.filters h2{font-size:1.3rem;margin-bottom:12px}
+.f-group{border-top:1px solid var(--line);padding:14px 0}
+.f-group:first-of-type{border-top:0;padding-top:0}
+.f-group h3{font-size:1rem;margin-bottom:8px}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{cursor:pointer}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--chip);border:1px solid transparent;font-size:.9rem}
+.opts input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.opts input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.price-row{display:flex;gap:8px;align-items:center}
+.price-row input[type=text]{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.rate{font-size:.82rem;color:var(--muted);margin-top:8px}
+.range{width:100%;accent-color:var(--accent);margin:2px 0 6px}
+.rl{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-top:10px}
+.rl output{color:var(--ink);font-weight:700}
+.reset{width:100%;margin-top:6px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.bar select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
+#count{color:var(--muted)}
+
+.list{display:grid;gap:12px}
+.item{display:grid;grid-template-columns:150px 1fr auto;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px 12px 12px;box-shadow:var(--shadow)}
+.thumb{background:var(--chip);border-radius:8px;aspect-ratio:1/1;display:grid;place-items:center}
+.thumb svg{width:86%;height:86%}
+.name{font-size:1.2rem;font-weight:800;line-height:1.2}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:.8rem;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tag.type{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.desc{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.price{text-align:right;white-space:nowrap}
+.price .uah{font-size:1.4rem;font-weight:800}
+.price .usd{color:var(--muted)}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:36px;text-align:center}
+
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.9rem}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-art{display:none}
+  .finder{grid-template-columns:1fr}
+  .filters{position:static}
+}
+@media (max-width:560px){
+  .item{grid-template-columns:96px 1fr;gap:12px}
+  .price{grid-column:1/-1;text-align:left;display:flex;gap:12px;align-items:baseline}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Знайдіть кермо, яке підходить саме вам</h1>
+      <p>Фільтруйте за ціною, брендом, класом і рівнем досвіду. У каталозі — готові бандли, бази, керма та доповнення для Thrustmaster, Moza, Fanatec і Logitech.</p>
+      <a class="btn" href="#finder">Підібрати кермо</a>
+    </div>
+    <div class="hero-art" aria-hidden="true" id="heroArt"></div>
+  </div>
+</header>
+
+<main class="wrap finder" id="finder">
+  <aside class="filters" aria-label="Фільтри">
+    <h2>Фільтри</h2>
+
+    <div class="f-group">
+      <h3>Пошук</h3>
+      <input class="search" id="q" type="search" placeholder="Назва, наприклад R5 або T300" aria-label="Пошук за назвою">
+    </div>
+
+    <div class="f-group">
+      <h3>Бюджет, ₴</h3>
+      <div class="price-row">
+        <input type="text" id="pmin" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="від" aria-label="Бюджет від, грн">
+        <span>–</span>
+        <input type="text" id="pmax" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="до" aria-label="Бюджет до, грн">
+      </div>
+      <div class="rl"><label for="rmin">Від</label><output id="vmin"></output></div>
+      <input class="range" type="range" id="rmin" min="0" max="90000" step="500" value="0" aria-label="Бюджет від, повзунок">
+      <div class="rl"><label for="rmax">До</label><output id="vmax"></output></div>
+      <input class="range" type="range" id="rmax" min="0" max="90000" step="500" value="90000" aria-label="Бюджет до, повзунок">
+      <div class="rate" id="rateNote"></div>
+    </div>
+
+    <div class="f-group"><h3>Бренд</h3><div class="opts" id="fBrand"></div></div>
+    <div class="f-group"><h3>Клас</h3><div class="opts" id="fClass"></div></div>
+    <div class="f-group"><h3>Рівень</h3><div class="opts" id="fLevel"></div></div>
+    <div class="f-group"><h3>Тип</h3><div class="opts" id="fType"></div></div>
+
+    <button class="btn ghost reset" id="reset" type="button">Скинути фільтри</button>
+  </aside>
+
+  <section aria-live="polite">
+    <div class="bar">
+      <div id="count"></div>
+      <label>Сортування:
+        <select id="sort">
+          <option value="asc">Спочатку дешевші</option>
+          <option value="desc">Спочатку дорожчі</option>
+          <option value="name">За назвою</option>
+        </select>
+      </label>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Ціни орієнтовні та залежать від магазину й наявності. Курс для переведення: <span id="rateFoot"></span> грн за $1 — змініть значення USD_RATE у скрипті, щоб оновити його.</div>
+</footer>
+
+<script>
+/* ===== Налаштування ===== */
+const USD_RATE = 41.5; // орієнтовний курс грн за 1 USD — оновлюйте за потреби
+
+const BRANDS = {
+  Thrustmaster:"#d4202a",
+  Moza:"#1f6feb",
+  Fanatec:"#1a9c5b",
+  Logitech:"#00a8d6"
+};
+const CLASSES = ["Звичайний","GT3","Hypercar","F1"];
+const LEVELS  = ["Новачок","Любитель","Професіонал"];
+const TYPES   = ["Бандл","База","Доповнення"];
+
+/* shape: round | formula | base | pedals | bundle */
+const P = [
+ // Logitech
+ {n:"Logitech G29 Driving Force",b:"Logitech",c:"Звичайний",l:"Новачок",t:"Бандл",s:"bundle",p:300,d:"Кермо з педалями, редуктор, для PS і ПК."},
+ {n:"Logitech G923 TRUEFORCE",b:"Logitech",c:"Звичайний",l:"Новачок",t:"Бандл",s:"bundle",p:340,d:"Кермо й педалі з відгуком TRUEFORCE."},
+ {n:"Logitech G PRO Racing Wheel + Pedals",b:"Logitech",c:"GT3",l:"Любитель",t:"Бандл",s:"bundle",p:1000,d:"Пряммий привод, педалі з регульованим опором."},
+ {n:"Logitech G PRO Racing Wheel (кермо)",b:"Logitech",c:"GT3",l:"Любитель",t:"Доповнення",s:"round",p:700,d:"Окремий комплект керма з прямим приводом."},
+ // Thrustmaster
+ {n:"Thrustmaster T128",b:"Thrustmaster",c:"Звичайний",l:"Новачок",t:"Бандл",s:"bundle",p:200,d:"Доступний старт з гібридним приводом."},
+ {n:"Thrustmaster T248",b:"Thrustmaster",c:"Звичайний",l:"Новачок",t:"Бандл",s:"bundle",p:400,d:"Гібридний привод, дисплей на кермі."},
+ {n:"Thrustmaster T300 RS GT",b:"Thrustmaster",c:"GT3",l:"Любитель",t:"Бандл",s:"bundle",p:450,d:"Ремінний привод, перевірений часом."},
+ {n:"Thrustmaster T-GT II",b:"Thrustmaster",c:"GT3",l:"Любитель",t:"Бандл",s:"bundle",p:650,d:"Рівень GT з калібруванням під Gran Turismo."},
+ {n:"Thrustmaster T818 Servo Base",b:"Thrustmaster",c:"GT3",l:"Професіонал",t:"База",s:"base",p:650,d:"Пряммий привод 10 Нм для апгрейду."},
+ {n:"Thrustmaster SF1000 Formula Wheel",b:"Thrustmaster",c:"F1",l:"Любитель",t:"Доповнення",s:"formula",p:450,d:"Формульне кермо з великим набором кнопок."},
+ {n:"Thrustmaster Ferrari 488 GT3 Wheel",b:"Thrustmaster",c:"GT3",l:"Любитель",t:"Доповнення",s:"round",p:180,d:"Змінне кермо в стилі GT3."},
+ // Moza
+ {n:"Moza R3 Bundle",b:"Moza",c:"Звичайний",l:"Новачок",t:"Бандл",s:"bundle",p:400,d:"Пряммий привод 3,9 Нм, кермо і педалі."},
+ {n:"Moza R5 Bundle",b:"Moza",c:"GT3",l:"Любитель",t:"Бандл",s:"bundle",p:600,d:"Пряммий привод 5,5 Нм з кермом ES і педалями SR-P Lite."},
+ {n:"Moza R9 V2 Bundle",b:"Moza",c:"GT3",l:"Любитель",t:"Бандл",s:"bundle",p:750,d:"База 9 Нм, кермо та педалі в комплекті."},
+ {n:"Moza R12 V2 Base",b:"Moza",c:"GT3",l:"Професіонал",t:"База",s:"base",p:560,d:"База 12 Нм для складання власної конфігурації."},
+ {n:"Moza R16 Bundle",b:"Moza",c:"GT3",l:"Професіонал",t:"Бандл",s:"bundle",p:950,d:"База 16 Нм, кермо GS та педалі."},
+ {n:"Moza R21 Ultra Bundle",b:"Moza",c:"Hypercar",l:"Професіонал",t:"Бандл",s:"bundle",p:1250,d:"Топовий пряммий привод 21 Нм."},
+ {n:"Moza FSR2 Formula Wheel",b:"Moza",c:"F1",l:"Професіонал",t:"Доповнення",s:"formula",p:420,d:"Формульне кермо з дисплеєм."},
+ {n:"Moza GS V2P GT Wheel",b:"Moza",c:"GT3",l:"Любитель",t:"Доповнення",s:"round",p:300,d:"Кермо 11\" зі шкіряним обідом."},
+ {n:"Moza CRP2 Load Cell Pedals",b:"Moza",c:"GT3",l:"Професіонал",t:"Доповнення",s:"pedals",p:330,d:"Педалі з датчиком тиску."},
+ // Fanatec
+ {n:"Fanatec CSL DD 5 Нм Bundle",b:"Fanatec",c:"GT3",l:"Любитель",t:"Бандл",s:"bundle",p:500,d:"Пряммий привод, кермо Mclaren GT3 V2."},
+ {n:"Fanatec CSL DD 8 Нм Bundle",b:"Fanatec",c:"GT3",l:"Любитель",t:"Бандл",s:"bundle",p:720,d:"Більше сили та педалі CSL Elite."},
+ {n:"Fanatec GT DD Pro Bundle",b:"Fanatec",c:"GT3",l:"Професіонал",t:"Бандл",s:"bundle",p:950,d:"Пряммий привод 8 Нм для PS і ПК."},
+ {n:"Fanatec ClubSport DD+ Base",b:"Fanatec",c:"Hypercar",l:"Професіонал",t:"База",s:"base",p:1150,d:"База 15 Нм для серйозного сімрейсингу."},
+ {n:"Fanatec Podium DD2 Bundle",b:"Fanatec",c:"Hypercar",l:"Професіонал",t:"Бандл",s:"bundle",p:2100,d:"Флагманська база 25 Нм."},
+ {n:"Fanatec Formula V2.5 Wheel",b:"Fanatec",c:"F1",l:"Професіонал",t:"Доповнення",s:"formula",p:380,d:"Формульне кермо з вигнутою формою."},
+ {n:"Fanatec ClubSport Pedals V3",b:"Fanatec",c:"Hypercar",l:"Професіонал",t:"Доповнення",s:"pedals",p:420,d:"Три педалі з датчиком тиску."},
+ {n:"Fanatec CSL Pedals Load Cell Kit",b:"Fanatec",c:"Звичайний",l:"Новачок",t:"Доповнення",s:"pedals",p:150,d:"Простий апгрейд педалей."}
+];
+
+/* ===== Допоміжні ===== */
+const $ = id => document.getElementById(id);
+const fmtUah = v => Math.round(v*USD_RATE).toLocaleString("uk-UA")+" ₴";
+const fmtUsd = v => "$"+v.toLocaleString("en-US");
+
+function art(shape,color){
+  const ink="#2a2d34", wheel=(r)=>`
+    <circle cx="100" cy="100" r="${r}" fill="none" stroke="${ink}" stroke-width="14"/>
+    <circle cx="100" cy="100" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="10 8"/>
+    <path d="M100 100 L${100-r+6} 100 M100 100 L100 ${100+r-6} M100 100 L${100+r-6} 100" stroke="${ink}" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="16" fill="${color}"/>`;
+  let body="";
+  if(shape==="round") body=wheel(66);
+  else if(shape==="formula") body=`
+    <path d="M30 70 Q30 60 42 60 L158 60 Q170 60 170 70 L170 110 Q170 140 140 140 L60 140 Q30 140 30 110 Z" fill="${ink}"/>
+    <rect x="62" y="74" width="76" height="30" rx="4" fill="${color}"/>
+    <circle cx="48" cy="92" r="6" fill="${color}"/><circle cx="152" cy="92" r="6" fill="${color}"/>
+    <circle cx="80" cy="122" r="6" fill="#888"/><circle cx="120" cy="122" r="6" fill="#888"/>`;
+  else if(shape==="base") body=`
+    <rect x="45" y="55" width="110" height="90" rx="10" fill="${ink}"/>
+    <circle cx="100" cy="100" r="30" fill="#666"/><circle cx="100" cy="100" r="14" fill="${color}"/>
+    <rect x="45" y="138" width="110" height="7" fill="${color}"/>`;
+  else if(shape==="pedals") body=[60,100,140].map((x,i)=>`
+    <rect x="${x-14}" y="${50+i*4}" width="28" height="${90-i*4}" rx="5" fill="${i===1?color:ink}"/>`).join("")+
+    `<rect x="35" y="148" width="130" height="8" rx="3" fill="#888"/>`;
+  else body=`<g transform="translate(-12,-8) scale(.78) translate(30,10)">${wheel(66)}</g>
+    <g transform="translate(112,92)">${[0,22,44].map((x,i)=>`<rect x="${x}" y="${i*3}" width="16" height="${60-i*3}" rx="4" fill="${i===1?color:ink}"/>`).join("")}</g>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-hidden="true">${body}</svg>`;
+}
+
+/* ===== Фільтри ===== */
+const state = {brand:new Set(),cls:new Set(),lvl:new Set(),type:new Set()};
+function chips(el,values,set,key){
+  $(el).innerHTML = values.map(v=>`<label><input type="checkbox" value="${v}"><span>${v}</span></label>`).join("");
+  $(el).addEventListener("change",e=>{
+    const v=e.target.value;
+    e.target.checked?state[set].add(v):state[set].delete(v);
+    render();
+  });
+}
+chips("fBrand",Object.keys(BRANDS),"brand");
+chips("fClass",CLASSES,"cls");
+chips("fLevel",LEVELS,"lvl");
+chips("fType",TYPES,"type");
+
+["q","sort"].forEach(id=>$(id).addEventListener("input",render));
+
+/* Бюджет у гривнях: тільки цифри; поля застосовуються після паузи, Enter або виходу з поля; повзунки — одразу */
+const CAP=+$("rmax").max;
+let lo=0, hi=CAP, priceTimer;
+const money=v=>v.toLocaleString("uk-UA")+" ₴";
+function syncPrice(skipText){
+  $("rmin").value=lo; $("rmax").value=hi;
+  $("vmin").textContent=lo>0?money(lo):"без мінімуму";
+  $("vmax").textContent=hi>=CAP?"без обмежень":money(hi);
+  if(!skipText){ $("pmin").value=lo>0?lo:""; $("pmax").value=hi<CAP?hi:""; }
+  const u=v=>"≈ $"+Math.round(v/USD_RATE).toLocaleString("en-US");
+  const parts=[lo>0?"від "+u(lo):"",hi<CAP?"до "+u(hi):""].filter(Boolean);
+  $("rateNote").textContent=parts.length?parts.join(", "):`Курс: 1 $ ≈ ${USD_RATE} ₴`;
+}
+function applyText(){
+  clearTimeout(priceTimer);
+  let a=parseInt($("pmin").value,10)||0, b=parseInt($("pmax").value,10)||CAP;
+  a=Math.min(a,CAP); b=Math.min(b,CAP);
+  if(a>b)[a,b]=[b,a];
+  lo=a; hi=b; syncPrice(); render();
+}
+["pmin","pmax"].forEach(id=>{
+  const el=$(id);
+  el.addEventListener("input",()=>{
+    el.value=el.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,6);
+    clearTimeout(priceTimer);
+    priceTimer=setTimeout(applyText,1000);
+  });
+  el.addEventListener("blur",applyText);
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); applyText(); } });
+});
+$("rmin").addEventListener("input",e=>{ lo=Math.min(+e.target.value,hi); syncPrice(); render(); });
+$("rmax").addEventListener("input",e=>{ hi=Math.max(+e.target.value,lo); syncPrice(); render(); });
+$("reset").addEventListener("click",()=>{
+  Object.values(state).forEach(s=>s.clear());
+  document.querySelectorAll(".opts input").forEach(i=>i.checked=false);
+  $("q").value="";lo=0;hi=CAP;syncPrice();$("sort").value="asc";
+  render();
+});
+
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const min=lo, max=hi>=CAP?Infinity:hi;
+  let r=P.filter(x=>
+    (!q || (x.n+" "+x.b+" "+x.t+" "+x.d).toLowerCase().includes(q)) &&
+    Math.round(x.p*USD_RATE)>=min && Math.round(x.p*USD_RATE)<=max &&
+    (!state.brand.size||state.brand.has(x.b)) &&
+    (!state.cls.size||state.cls.has(x.c)) &&
+    (!state.lvl.size||state.lvl.has(x.l)) &&
+    (!state.type.size||state.type.has(x.t))
+  );
+  const s=$("sort").value;
+  r.sort((a,b)=> s==="asc"?a.p-b.p : s==="desc"?b.p-a.p : a.n.localeCompare(b.n,"uk"));
+  $("count").textContent = r.length ? `Знайдено: ${r.length}` : "";
+  $("list").innerHTML = r.length ? r.map(x=>`
+    <article class="item">
+      <div class="thumb">${art(x.s,BRANDS[x.b])}</div>
+      <div>
+        <div class="name">${x.n}</div>
+        <div class="tags">
+          <span class="tag type">${x.t}</span>
+          <span class="tag">${x.b}</span><span class="tag">${x.c}</span><span class="tag">${x.l}</span>
+        </div>
+        <p class="desc">${x.d}</p>
+      </div>
+      <div class="price"><div class="uah">${fmtUah(x.p)}</div><div class="usd">${fmtUsd(x.p)}</div></div>
+    </article>`).join("")
+  : `<div class="empty"><strong>Нічого не знайдено.</strong><p>Розширте діапазон ціни або приберіть частину фільтрів.</p></div>`;
+}
+
+syncPrice();
+$("rateFoot").textContent=USD_RATE;
+$("heroArt").innerHTML = art("round","#e4572e");
+render();
+</script>
+</body>
+</html>
