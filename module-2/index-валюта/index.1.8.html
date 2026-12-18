@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обмін валют: гривня та євро</title>
+<meta name="description" content="Швидкий розрахунок обміну гривні на євро та євро на гривні за фіксованим курсом.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312263a'/%3E%3Cg fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 23h34M38 12l11 11-11 11' stroke='%2345c9a0'/%3E%3Cpath d='M50 43H16M26 32L15 43l11 11' stroke='%23f2b705'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #eef3f1;
+    --card: #ffffff;
+    --ink: #12263a;
+    --muted: #5b6b7a;
+    --line: #d3ddd9;
+    --euro: #1f4fd8;
+    --uah: #1c7a5a;
+    --mark: #f2b705;
+    --radius: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.5;
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px;
+  }
+  main { width: 100%; max-width: 560px; }
+
+  h1 {
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0 0 12px;
+  }
+  .lead { margin: 0 0 32px; color: var(--muted); font-size: 1.05rem; max-width: 44ch; }
+
+  .calc {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 1px 0 var(--line), 0 24px 40px -28px rgba(18, 38, 58, .35);
+  }
+
+  /* Вибір напряму */
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    background: var(--paper);
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .modes button {
+    font: inherit;
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .modes button[aria-checked="true"] {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(18, 38, 58, .18);
+  }
+
+  /* Рядки сум */
+  .field {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    border-left: 6px solid var(--accent, var(--line));
+    transition: border-color .15s;
+  }
+  .field + .field { margin-top: 12px; }
+  .field label, .field .label {
+    display: block;
+    font-size: .85rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .row { display: flex; align-items: baseline; gap: 12px; }
+  .row .value, .row input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: clamp(1.6rem, 6vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .row input::placeholder { color: #aab6bf; }
+  .row .value { overflow-wrap: anywhere; }
+  .row .value.empty { color: #aab6bf; }
+  .cur { font-weight: 700; font-size: 1rem; color: var(--muted); }
+  .field:focus-within { border-color: var(--ink); border-left-color: var(--accent); }
+  .field.is-uah { --accent: var(--uah); }
+  .field.is-eur { --accent: var(--euro); }
+
+  /* Решта: менший розмір, щоб не перебивала основний результат */
+  .field.change .value { font-size: clamp(1.2rem, 4.5vw, 1.5rem); }
+
+  .hint { min-height: 1.4em; margin: 10px 2px 0; font-size: .85rem; color: #b3261e; }
+
+  .rate {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .rate strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rate mark { background: var(--mark); color: var(--ink); padding: 0 6px; border-radius: 4px; font-weight: 700; }
+
+  .note { margin: 20px 4px 0; font-size: .85rem; color: var(--muted); }
+
+  :focus-visible { outline: 3px solid var(--euro); outline-offset: 2px; }
+  .field input:focus-visible { outline: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 420px) { body { padding: 28px 14px; } .calc { padding: 14px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Обмін гривні та євро</h1>
+  <p class="lead">Оберіть напрям, введіть суму — результат з’явиться одразу.</p>
+
+  <section class="calc" aria-label="Калькулятор обміну валют">
+    <div class="modes" role="radiogroup" aria-label="Напрям обміну">
+      <button type="button" role="radio" id="mode-uah" aria-checked="true" tabindex="0">Гривня → Євро</button>
+      <button type="button" role="radio" id="mode-eur" aria-checked="false" tabindex="-1">Євро → Гривня</button>
+    </div>
+
+    <div class="field is-uah" id="field-from">
+      <label for="amount" id="label-from">Ви віддаєте</label>
+      <div class="row">
+        <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="hint">
+        <span class="cur" id="cur-from">UAH</span>
+      </div>
+    </div>
+
+    <div class="field is-eur" id="field-to">
+      <span class="label">Ви отримуєте</span>
+      <div class="row">
+        <output class="value empty" id="result" for="amount" aria-live="polite">0,00</output>
+        <span class="cur" id="cur-to">EUR</span>
+      </div>
+    </div>
+
+    <div class="field is-eur change" id="field-change">
+      <span class="label" id="label-change">Решта</span>
+      <div class="row">
+        <output class="value empty" id="change" for="amount" aria-live="polite">0,00</output>
+        <span class="cur">UAH</span>
+      </div>
+    </div>
+
+    <p class="hint" id="hint" role="alert"></p>
+
+    <div class="rate">
+      <span>Курс: <mark>1 € = <span id="rate-eur"></span> ₴</mark></span>
+      <span>1 ₴ = <strong id="rate-uah"></strong> €</span>
+    </div>
+  </section>
+
+  <p class="note">Розрахунок виконується за фіксованим курсом і має інформаційний характер. Вартість євро в гривнях рахується в цілих копійках (без округлення вгору), а решта — це частина суми в гривнях, яка залишається після обміну.</p>
+</main>
+
+<script>
+  // Фіксований курс: 1 євро = 49.1597 грн, як дріб цілих чисел: 491597 / 10000
+  const RATE = 49.1597;                 // лише для показу курсу
+  const RATE_NUM = 491597n;
+  const RATE_DEN = 10000n;
+
+  // Кількість знаків після коми у полі введення (сотих)
+  const INPUT_DECIMALS = 2;
+  // Максимальна сума (в основних одиницях) та в сотих
+  const MAX_UNITS = 1000000000000n;     // 1e12
+  const MAX_MINOR = MAX_UNITS * 100n;
+
+  const state = { mode: 'uah-eur' };    // 'uah-eur' або 'eur-uah'
+
+  const els = {
+    amount: document.getElementById('amount'),
+    result: document.getElementById('result'),
+    change: document.getElementById('change'),
+    labelChange: document.getElementById('label-change'),
+    hint: document.getElementById('hint'),
+    curFrom: document.getElementById('cur-from'),
+    curTo: document.getElementById('cur-to'),
+    fieldFrom: document.getElementById('field-from'),
+    fieldTo: document.getElementById('field-to'),
+    btnUah: document.getElementById('mode-uah'),
+    btnEur: document.getElementById('mode-eur')
+  };
+
+  const intFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
+  const rateFmt = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+
+  document.getElementById('rate-eur').textContent = rateFmt.format(RATE);
+  document.getElementById('rate-uah').textContent = rateFmt.format(1 / RATE);
+
+  // Лишаємо цифри та один роздільник, не більше INPUT_DECIMALS знаків після нього.
+  // Всередині роздільник — крапка.
+  function sanitize(raw) {
+    let s = raw.replace(/\s/g, '').replace(/[^\d.,]/g, '').replace(/,/g, '.');
+    const i = s.indexOf('.');
+    if (i !== -1) {
+      s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '').slice(0, INPUT_DECIMALS);
+    }
+    return s;
+  }
+
+  // Рядок "12.5" -> 1250n (сотих одиниці), без помилок плаваючої коми
+  function toMinor(s) {
+    const [i = '', f = ''] = s.split('.');
+    return BigInt(i || '0') * 100n + BigInt(f.padEnd(2, '0').slice(0, 2));
+  }
+
+  /*
+    Точний розрахунок у цілих числах (BigInt). «Сотих» = 0,01 (центи, копійки).
+
+    Єдина ціна: n сотих євро коштують floor(n × 49,1597) копійок (дробова копійка відкидається).
+    Це та сама ціна в обох напрямках, тому обмін завжди взаємно узгоджений.
+
+    UAH -> EUR: беремо максимум сотих євро, ціна яких не перевищує внесену суму;
+                решта = внесено мінус ціна, ціла кількість копійок.
+    EUR -> UAH: виплата = ціна введених євро в копійках;
+                решта = відкинута дробова копійка (точно, до мільйонних гривні).
+  */
+  function priceMinor(eurMinor) {
+    return (eurMinor * RATE_NUM) / RATE_DEN;
+  }
+
+  function exchange(minor) {
+    if (state.mode === 'uah-eur') {
+      // найбільше n, для якого floor(n × RATE_NUM / RATE_DEN) <= minor
+      const eurMinor = ((minor + 1n) * RATE_DEN - 1n) / RATE_NUM;
+      return { outMinor: eurMinor, change: minor - priceMinor(eurMinor), digits: 2 };
+    }
+    const exactMicro = minor * RATE_NUM;       // точна вартість у мільйонних гривні
+    const uahMinor = exactMicro / RATE_DEN;
+    return { outMinor: uahMinor, change: exactMicro - uahMinor * RATE_DEN, digits: 6 };
+  }
+
+  // Ціле число n із digits знаками після коми -> "12,5", "0,05", "0,003194"; нуль -> "0,00"
+  function formatScaled(n, digits) {
+    if (n === 0n) return '0,00';
+    const base = 10n ** BigInt(digits);
+    const whole = intFmt.format(n / base);
+    const frac = (n % base).toString().padStart(digits, '0').replace(/0+$/, '');
+    return frac ? whole + ',' + frac : whole;
+  }
+
+  function showOutput(el, text, empty) {
+    el.textContent = text;
+    el.classList.toggle('empty', empty);
+  }
+
+  function showEmpty(message) {
+    showOutput(els.result, '0,00', true);
+    showOutput(els.change, '0,00', true);
+    els.hint.textContent = message || '';
+  }
+
+  // value — рядок із крапкою як десятковим роздільником
+  function calculate(value) {
+    els.hint.textContent = '';
+
+    if (value === '' || value === '.') { showEmpty(); return; }
+
+    const minor = toMinor(value);
+    if (minor > MAX_MINOR) { showEmpty('Введіть меншу суму.'); return; }
+    if (minor === 0n) { showEmpty(); return; }
+
+    const { outMinor, change, digits } = exchange(minor);
+    showOutput(els.result, formatScaled(outMinor, 2), false);
+    showOutput(els.change, formatScaled(change, digits), change === 0n);
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    const uahFirst = mode === 'uah-eur';
+
+    els.btnUah.setAttribute('aria-checked', String(uahFirst));
+    els.btnEur.setAttribute('aria-checked', String(!uahFirst));
+    els.btnUah.tabIndex = uahFirst ? 0 : -1;
+    els.btnEur.tabIndex = uahFirst ? -1 : 0;
+
+    els.curFrom.textContent = uahFirst ? 'UAH' : 'EUR';
+    els.curTo.textContent = uahFirst ? 'EUR' : 'UAH';
+    els.fieldFrom.className = 'field ' + (uahFirst ? 'is-uah' : 'is-eur');
+    els.fieldTo.className = 'field ' + (uahFirst ? 'is-eur' : 'is-uah');
+    els.labelChange.textContent = uahFirst ? 'Решта (не обміняно)' : 'Решта (не виплачено)';
+
+    calculate(sanitize(els.amount.value));
+  }
+
+  els.amount.addEventListener('input', () => {
+    const clean = sanitize(els.amount.value);
+    const shown = clean.replace('.', ',');
+    // Переписуємо значення лише якщо воно змінилось, щоб курсор не стрибав
+    if (els.amount.value !== shown) els.amount.value = shown;
+    calculate(clean);
+  });
+
+  els.btnUah.addEventListener('click', () => { setMode('uah-eur'); els.amount.focus(); });
+  els.btnEur.addEventListener('click', () => { setMode('eur-uah'); els.amount.focus(); });
+
+  // Навігація стрілками всередині групи перемикача
+  [els.btnUah, els.btnEur].forEach(btn => btn.addEventListener('keydown', e => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      const next = state.mode === 'uah-eur' ? 'eur-uah' : 'uah-eur';
+      setMode(next);
+      (next === 'uah-eur' ? els.btnUah : els.btnEur).focus();
+    }
+  }));
+
+  setMode('uah-eur');
+</script>
+</body>
+</html>
